@@ -1,0 +1,460 @@
+<!-- ==========================================================================
+     T.C. UAB - TERSANELER VE KIYI YAPILARI GENEL MÜDÜRLÜĞÜ (TKYGM)
+     ANASAYFA DASHBOARD EMBED KODU (Snippet)
+     Kullanım: Bu kodu sitenizin anasayfa HTML / JSX / PHP şablonuna doğrudan ekleyebilirsiniz.
+     ========================================================================== -->
+
+<!-- Gerekli Kütüphaneler (Eğer sitenizde yoksa ekleyiniz) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- Scoped Dashboard Stilleri (Sitenin diğer öğeleriyle çakışmaz) -->
+<style>
+  .tkygm-embed-wrap {
+    --tky-blue: #00adef;
+    --tky-blue-dark: #0092ca;
+    --tky-blue-light: #e6f7fd;
+    --tky-navy: #0b2545;
+    --tky-navy-light: #132f54;
+    --tky-teal: #30D5C8;
+    --tky-green: #10b981;
+    --tky-bg: #f8fafc;
+    --tky-card: #ffffff;
+    --tky-text: #1e293b;
+    --tky-muted: #64748b;
+    --tky-border: #e2e8f0;
+    
+    font-family: 'Poppins', 'Figtree', sans-serif;
+    color: var(--tky-text);
+    padding: 30px 0 50px;
+    background-color: var(--tky-bg);
+  }
+
+  .tkygm-embed-wrap * {
+    box-sizing: border-box;
+  }
+
+  .tkygm-embed-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Header & Live Status */
+  .tkygm-embed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .tkygm-embed-title h2 {
+    font-family: 'Figtree', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--tky-navy);
+    margin: 0 0 4px;
+  }
+
+  .tkygm-embed-title p {
+    font-size: 14px;
+    color: var(--tky-muted);
+    margin: 0;
+  }
+
+  .tkygm-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid var(--tky-border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--tky-navy);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  .tkygm-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--tky-green);
+    box-shadow: 0 0 8px var(--tky-green);
+  }
+
+  /* Master Card */
+  .tkygm-master-card {
+    background: linear-gradient(135deg, var(--tky-navy) 0%, #103b71 100%);
+    color: white;
+    padding: 24px 28px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 25px rgba(11, 37, 69, 0.12);
+  }
+
+  .tkygm-master-title {
+    font-family: 'Figtree', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .tkygm-master-desc {
+    font-size: 13.5px;
+    color: rgba(255,255,255,0.8);
+    max-width: 650px;
+  }
+
+  .tkygm-master-num {
+    font-family: 'Figtree', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    color: #ffffff;
+    text-align: right;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .tkygm-master-num small {
+    font-size: 18px;
+    color: var(--tky-blue);
+  }
+
+  /* Grid 8 Cards */
+  .tkygm-grid-8 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 1100px) {
+    .tkygm-grid-8 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .tkygm-grid-8 { grid-template-columns: 1fr; }
+    .tkygm-master-card { flex-direction: column; align-items: flex-start; gap: 16px; }
+  }
+
+  .tkygm-card {
+    background: var(--tky-card);
+    border: 1px solid var(--tky-border);
+    border-radius: 12px;
+    padding: 18px;
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tkygm-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 173, 239, 0.12);
+    border-color: var(--tky-blue);
+  }
+
+  .tkygm-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .tkygm-icon-pill {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--tky-blue-light);
+    color: var(--tky-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .tkygm-card-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--tky-muted);
+    margin-bottom: 6px;
+    min-height: 38px;
+  }
+
+  .tkygm-card-val {
+    font-family: 'Figtree', sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--tky-navy);
+    line-height: 1;
+  }
+
+  .tkygm-card-val small {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tky-muted);
+    margin-left: 3px;
+  }
+
+  /* Mini Charts Row */
+  .tkygm-charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 900px) {
+    .tkygm-charts-row { grid-template-columns: 1fr; }
+  }
+
+  .tkygm-chart-box {
+    background: white;
+    border: 1px solid var(--tky-border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+
+  .tkygm-chart-box h4 {
+    font-family: 'Figtree', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--tky-navy);
+    margin: 0 0 14px;
+  }
+
+  .tkygm-chart-canvas {
+    height: 250px;
+    position: relative;
+  }
+</style>
+
+<!-- Dashboard HTML Yapısı -->
+<section class="tkygm-embed-wrap">
+  <div class="tkygm-embed-container">
+    
+    <!-- Başlık & Canlı Durum -->
+    <div class="tkygm-embed-header">
+      <div class="tkygm-embed-title">
+        <h2>Kıyı Tesisleri ve Gemi İnşa İstatistikleri</h2>
+        <p>T.C. Ulaştırma ve Altyapı Bakanlığı Güncel Envanter Verileri</p>
+      </div>
+      <div class="tkygm-live-pill">
+        <span class="tkygm-dot"></span>
+        <span id="tkygm-embed-status">Bakanlık Verisi Canlı</span>
+      </div>
+    </div>
+
+    <!-- 1. Master Toplam Kartı -->
+    <div class="tkygm-master-card">
+      <div>
+        <div class="tkygm-master-title">Toplam Kıyı ve Tersane Tesisi Sayısı</div>
+        <div class="tkygm-master-desc">
+          Türkiye genelindeki tüm liman, balıkçı barınağı, marina, tersane, çekek yeri ve havuzlama tesisleri.
+        </div>
+      </div>
+      <div class="tkygm-master-num">
+        <span id="emb-toplam">993</span>
+        <small>Adet</small>
+      </div>
+    </div>
+
+    <!-- 8 Metrik Kartı -->
+    <div class="tkygm-grid-8">
+
+      <!-- 2. Liman -->
+      <div class="tkygm-card">
+        <div class="tkygm-card-top">
+          <div class="tkygm-icon-pill"><i class="fa-solid fa-ship"></i></div>
+        </div>
+        <div class="tkygm-card-title">Liman Tesisi Sayısı</div>
+        <div class="tkygm-card-val"><span id="emb-liman">218</span><small>Adet</small></div>
+      </div>
+
+      <!-- 3. Balıkçı Barınağı -->
+      <div class="tkygm-card">
+        <div class="tkygm-card-top">
+          <div class="tkygm-icon-pill" style="background:#e0f2fe; color:#0284c7;"><i class="fa-solid fa-fish-fins"></i></div>
+        </div>
+        <div class="tkygm-card-title">Balıkçı Barınağı Sayısı</div>
+        <div class="tkygm-card-val"><span id="emb-balikci">400</span><small>Adet</small></div>
+      </div>
+
+      <!-- 4. Marina / Yat Yeri -->
+      <div class="tkygm-card">
+        <div class="tkygm-card-top">
+          <div class="tkygm-icon-pill" style="background:#ccfbf1; color:#0d9488;"><i class="fa-solid fa-sailboat"></i></div>
+        </div>
+        <div class="tkygm-card-title">Yat Limanı / Marina Sayısı</div>
+        <div class="tkygm-card-val"><span id="emb-marina">65</span><small>Adet</small></div>
+      </div>
+
+      <!-- 5. Tersane -->
+      <div class="tkygm-card">
+        <div class="tkygm-card-top">
+          <div class="tkygm-icon-pill" style="background:#e2e8f0; color:#0b2545;"><i class="fa-solid fa-industry"></i></div>
+        </div>
+        <div class="tkygm-card-title">Tersane Sayısı</div>
+        <div class="tkygm-card-val"><span id="emb-tersane">85</span><small>Adet</small></div>
+      </div>
+
+      <!-- 6. Tekne İmal ve Çekek -->
+      <div class="tkygm-card">
+        <div class="tkygm-card-top">
+          <div class="tkygm-icon-pill" style="background:#e0e7ff; color:#6366f1;"><i class="fa-solid fa-wrench"></i></div>
+        </div>
+        <div class="tkygm-card-title">Tekne İmal ve Çekek Yeri</div>
+        <div class="tkygm-card-val"><span id="emb-cekek">181</span><small>Adet</small></div>
+      </div>
+
+      <!-- 7. Yüzer Havuz -->
+      <div class="tkygm-card">
+        <div class="tkygm-card-top">
+          <div class="tkygm-icon-pill" style="background:#ede9fe; color:#8b5cf6;"><i class="fa-solid fa-layer-group"></i></div>
+        </div>
+        <div class="tkygm-card-title">Yüzer Havuz Sayısı</div>
+        <div class="tkygm-card-val"><span id="emb-yuzer">35</span><small>Adet</small></div>
+      </div>
+
+      <!-- 8. Kuru Havuz -->
+      <div class="tkygm-card">
+        <div class="tkygm-card-top">
+          <div class="tkygm-icon-pill" style="background:#fef3c7; color:#d97706;"><i class="fa-solid fa-dungeon"></i></div>
+        </div>
+        <div class="tkygm-card-title">Kuru Havuz Sayısı</div>
+        <div class="tkygm-card-val"><span id="emb-kuru">15</span><small>Adet</small></div>
+      </div>
+
+      <!-- 9. Gemi Geri Dönüşüm -->
+      <div class="tkygm-card">
+        <div class="tkygm-card-top">
+          <div class="tkygm-icon-pill" style="background:#d1fae5; color:#059669;"><i class="fa-solid fa-recycle"></i></div>
+        </div>
+        <div class="tkygm-card-title">Gemi Geri Dönüşüm Tesisi</div>
+        <div class="tkygm-card-val"><span id="emb-geridonusum">23</span><small>Adet</small></div>
+      </div>
+
+    </div>
+
+    <!-- Mini Grafikler -->
+    <div class="tkygm-charts-row">
+      <div class="tkygm-chart-box">
+        <h4>Tesis Türleri Oransal Dağılımı</h4>
+        <div class="tkygm-chart-canvas">
+          <canvas id="embedDoughnutChart"></canvas>
+        </div>
+      </div>
+
+      <div class="tkygm-chart-box">
+        <h4>Denizlere Göre Tesis Dağılımı</h4>
+        <div class="tkygm-chart-canvas">
+          <canvas id="embedBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Otomatik Veri Senkronizasyonu & Grafik Kodu -->
+<script>
+(function() {
+  const EMBED_DATA = {
+    liman: 218,
+    balikci: 400,
+    marina: 65,
+    tersane: 85,
+    cekek: 181,
+    yuzer: 35,
+    kuru: 15,
+    geridonusum: 23
+  };
+
+  function updateEmbedUI(data) {
+    const total = data.liman + data.balikci + data.marina + data.tersane + data.cekek + data.yuzer + data.kuru + data.geridonusum;
+    document.getElementById('emb-toplam').innerText = total;
+    document.getElementById('emb-liman').innerText = data.liman;
+    document.getElementById('emb-balikci').innerText = data.balikci;
+    document.getElementById('emb-marina').innerText = data.marina;
+    document.getElementById('emb-tersane').innerText = data.tersane;
+    document.getElementById('emb-cekek').innerText = data.cekek;
+    document.getElementById('emb-yuzer').innerText = data.yuzer;
+    document.getElementById('emb-kuru').innerText = data.kuru;
+    document.getElementById('emb-geridonusum').innerText = data.geridonusum;
+  }
+
+  function initEmbedCharts() {
+    // Doughnut
+    const ctx1 = document.getElementById('embedDoughnutChart');
+    if (ctx1) {
+      new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: ['Liman', 'Balıkçı', 'Marina', 'Tersane', 'Çekek', 'Yüzer Havuz', 'Kuru Havuz', 'Geri Dönüşüm'],
+          datasets: [{
+            data: [218, 400, 65, 85, 181, 35, 15, 23],
+            backgroundColor: ['#00adef', '#0284c7', '#0d9488', '#0b2545', '#6366f1', '#8b5cf6', '#d97706', '#059669']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } } },
+          cutout: '60%'
+        }
+      });
+    }
+
+    // Bar
+    const ctx2 = document.getElementById('embedBarChart');
+    if (ctx2) {
+      new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Marmara', 'Ege', 'Akdeniz', 'Karadeniz'],
+          datasets: [
+            { label: 'Liman', data: [86, 44, 46, 42], backgroundColor: '#00adef' },
+            { label: 'Balıkçı Barınağı', data: [98, 122, 72, 108], backgroundColor: '#0284c7' },
+            { label: 'Marina', data: [24, 28, 11, 2], backgroundColor: '#0d9488' },
+            { label: 'Tersane & Çekek', data: [120, 78, 42, 26], backgroundColor: '#0b2545' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { grid: { display: false } }, y: { beginAtZero: true } },
+          plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+    }
+  }
+
+  // Live Auto Fetch
+  async function syncLive() {
+    try {
+      const res = await fetch(`/web-api/istatistikler?_t=${Date.now()}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.data) {
+          Object.assign(EMBED_DATA, json.data);
+          updateEmbedUI(EMBED_DATA);
+        }
+      }
+    } catch(e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateEmbedUI(EMBED_DATA);
+    initEmbedCharts();
+    syncLive();
+  });
+})();
+</script>
